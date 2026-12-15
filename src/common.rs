@@ -2515,7 +2515,25 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+const BUILTIN_RENDEZVOUS_SERVER: &str = "rd.zeze.works";
+const BUILTIN_RS_PUB_KEY: &str = "73viyO2t7ckZGTOtg6Q3uB7SVbqccJQn2AgvOiO6bJI=";
+
+fn apply_builtin_server() {
+    let mut settings = config::OVERWRITE_SETTINGS.write().unwrap();
+    for (k, v) in [
+        (
+            keys::OPTION_CUSTOM_RENDEZVOUS_SERVER,
+            BUILTIN_RENDEZVOUS_SERVER,
+        ),
+        (keys::OPTION_RELAY_SERVER, BUILTIN_RENDEZVOUS_SERVER),
+        (keys::OPTION_KEY, BUILTIN_RS_PUB_KEY),
+    ] {
+        settings.insert(k.to_owned(), v.to_owned());
+    }
+}
+
 pub fn load_custom_client() {
+    apply_builtin_server();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2614,6 +2632,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    apply_builtin_server();
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;
